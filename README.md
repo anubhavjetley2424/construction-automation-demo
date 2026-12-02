@@ -2,7 +2,7 @@
 
 A small outreach intelligence workspace for exploring fictional development opportunities, assessing project context and reviewing an introduction. The demo opens immediately, with no account or credentials.
 
-**Live demo:** not yet published. **Repository:** not yet published. Public release is pending review and approval.
+**Live demo:** [fieldnote-outreach-demo.vercel.app](https://fieldnote-outreach-demo.vercel.app). **Repository:** not yet published.
 
 ![Overview of the Fieldnote demo](docs/screenshots/overview.png)
 
