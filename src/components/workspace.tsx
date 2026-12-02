@@ -4,10 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Check,
   ChevronDown,
-  ChevronLeft,
-  ChevronRight,
   ImageIcon,
-  MapPin,
   RefreshCw,
   Search,
   Sparkles,
@@ -16,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 import { draftFor, seed, type Lead } from "../lib/demo";
+import { OpportunityMap } from "./opportunity-map";
 
 type Tab = "Selling agents" | "Architects / DAs" | "Buyers agents" | "Sent log";
 type Item = Lead & { category: Exclude<Tab, "Sent log">; contacted: boolean };
@@ -57,8 +55,7 @@ export function Workspace() {
     [busy, setBusy] = useState(false),
     [research, setResearch] = useState<string | null>(null),
     [draft, setDraft] = useState({ subject: "", body: "" }),
-    [sent, setSent] = useState<string[]>(["FN-101"]),
-    [carousel, setCarousel] = useState(0);
+    [sent, setSent] = useState<string[]>(["FN-101"]);
   const closeRef = useRef<HTMLButtonElement>(null);
   const detailRef = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -150,9 +147,6 @@ export function Workspace() {
     setNotice("Simulated outreach recorded. No email was sent.");
     setSelected(null);
   };
-  const suggested = visible.length
-    ? visible[carousel % visible.length]
-    : undefined;
   return (
     <div className={`hub ${theme}`}>
       <a className="skip" href="#main">
@@ -185,11 +179,11 @@ export function Workspace() {
       <main id="main" className="hub-main">
         <header className="hub-header">
           <div>
-            <p className="eyebrow">RELATIONSHIP OUTREACH</p>
+            <p className="eyebrow">OPPORTUNITY AUTOMATION</p>
             <h1>Outreach Hub</h1>
             <p className="header-copy">
-              Find new agents, architects and referral partners, then review
-              opportunities for human-approved outreach.
+              Council applications, recent sales and referral partners, ranked
+              for human-reviewed outreach.
             </p>
           </div>
           <button className="control" onClick={reset}>
@@ -225,82 +219,6 @@ export function Workspace() {
             </div>
           ))}
         </section>
-        {tab === "Selling agents" && (
-          <section className="supply">
-            <div className="supply-heading">
-              <div>
-                <p className="eyebrow">SALES OPPORTUNITY SUPPLY</p>
-                <h2>Are listings keeping up with outreach?</h2>
-                <p>
-                  A simulated view of the tracked sale pool, contact readiness
-                  and outreach activity.
-                </p>
-              </div>
-              <div className="pills">
-                <span>
-                  Pool <b>{allSales.length}</b>
-                </span>
-                <span>
-                  Contact ready <b>{allSales.length}</b>
-                </span>
-                <span>
-                  Outreach recorded{" "}
-                  <b>{allSales.filter((x) => x.contacted).length}</b>
-                </span>
-                <span>
-                  Not contacted{" "}
-                  <b>{allSales.filter((x) => !x.contacted).length}</b>
-                </span>
-              </div>
-            </div>
-            <div className="supply-grid">
-              <div className="supply-box">
-                <div className="box-title">
-                  SAVED LISTING LINKS BY SOURCE <span>Sample pool</span>
-                </div>
-                {[
-                  ["Sample listings", 4],
-                  ["Sample network", 2],
-                ].map(([name, count]) => (
-                  <div className="bar-row" key={name}>
-                    <span>{name}</span>
-                    <div className="bar-track">
-                      <i style={{ width: `${Number(count) * 25}%` }} />
-                    </div>
-                    <span>{count} · synthetic</span>
-                  </div>
-                ))}
-                <div className="box-footer">
-                  Sources and counts are fictional, for demonstration only.
-                </div>
-              </div>
-              <div className="supply-aside">
-                <div className="supply-box">
-                  <div className="box-title">OUTREACH PACE</div>
-                  <div className="pace">
-                    <div>
-                      <strong>1</strong>
-                      <span>properties · 7 days</span>
-                    </div>
-                    <div>
-                      <strong>2</strong>
-                      <span>properties · 30 days</span>
-                    </div>
-                  </div>
-                </div>
-                <div className="supply-box">
-                  <div className="box-title">
-                    INTAKE HISTORY <span>6 / 6 tracked</span>
-                  </div>
-                  <p>
-                    Sample first-seen dates make it possible to review intake
-                    over time. Scores are prompts for review, not decisions.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </section>
-        )}
         <div className="toolbar">
           <div className="tabs" role="tablist" aria-label="Opportunity type">
             {tabs.map((t) => (
@@ -312,7 +230,6 @@ export function Workspace() {
                   setTab(t);
                   setSearch("");
                   setNewOnly(false);
-                  setCarousel(0);
                 }}
                 className={tab === t ? "active" : ""}
               >
@@ -361,66 +278,8 @@ export function Workspace() {
             </div>
           )}
         </div>
-        {(tab === "Selling agents" || tab === "Architects / DAs") && (
-          <div className="recommendations">
-            {[
-              tab === "Selling agents"
-                ? "Suggested next agent"
-                : "Suggested next architecture contact",
-              tab === "Selling agents"
-                ? "Property to look out for"
-                : "Application to review",
-            ].map((title, i) => (
-              <section className="recommendation" key={title}>
-                <div className="rec-top">
-                  <p className="eyebrow">{title}</p>
-                  <div>
-                    <button
-                      aria-label={`Previous ${title}`}
-                      onClick={() => setCarousel((n) => Math.max(0, n - 1))}
-                    >
-                      <ChevronLeft size={15} />
-                    </button>
-                    <span>
-                      {visible.length ? (carousel % visible.length) + 1 : 0} /{" "}
-                      {visible.length}
-                    </span>
-                    <button
-                      aria-label={`Next ${title}`}
-                      onClick={() => setCarousel((n) => n + 1)}
-                    >
-                      <ChevronRight size={15} />
-                    </button>
-                  </div>
-                </div>
-                {suggested ? (
-                  <>
-                    <h3>{i === 0 ? suggested.contact : suggested.project}</h3>
-                    <p>
-                      {i === 0
-                        ? suggested.firm
-                        : `${suggested.area} · ${suggested.type}`}
-                    </p>
-                    <p className="rec-score">
-                      Score {suggested.score} · {suggested.signal}
-                    </p>
-                    <button
-                      className="outline-green"
-                      onClick={() => open(suggested)}
-                    >
-                      <Search size={14} /> Review opportunity
-                    </button>
-                    <small>Demonstration data requires human review.</small>
-                  </>
-                ) : (
-                  <p>No matching opportunity available.</p>
-                )}
-              </section>
-            ))}
-          </div>
-        )}
         {tab !== "Sent log" ? (
-          <div className="board">
+          <div className={`board ${tab === "Buyers agents" ? "no-map" : ""}`}>
             <section className="lead-list">
               <div className="list-head">
                 <span>
@@ -453,49 +312,64 @@ export function Workspace() {
                           {Math.max(...(leads ?? []).map((x) => x.score))}
                         </span>
                       </summary>
-                      {leads?.map((lead) => (
-                        <button
-                          className="lead"
+                      {leads?.map((lead, leadIndex) => (
+                        <details
+                          className="contact-group"
                           key={lead.id}
-                          onClick={() => open(lead)}
+                          open={leadIndex === 0 || search.length > 0}
                         >
-                          {tab === "Selling agents" && (
-                            <div className="image-placeholder">
-                              <ImageIcon size={20} />
-                              <span>{lead.score}</span>
-                            </div>
-                          )}
-                          <div className="lead-copy">
-                            <div className="lead-title">
-                              {tab === "Architects / DAs"
-                                ? lead.firm
-                                : lead.project}
-                              <span>{lead.score} · high</span>
-                            </div>
-                            {tab === "Architects / DAs" && (
-                              <b>{lead.project}</b>
+                          <summary>
+                            <ChevronDown size={14} />
+                            <span className="contact-initials">
+                              {lead.contact
+                                .split(" ")
+                                .map((part) => part[0])
+                                .join("")}
+                            </span>
+                            <strong>{lead.contact}</strong>
+                            <span>1 · best {lead.score}</span>
+                          </summary>
+                          <button className="lead" onClick={() => open(lead)}>
+                            {tab === "Selling agents" && (
+                              <div className="image-placeholder">
+                                <ImageIcon size={20} />
+                                <span>{lead.score}</span>
+                              </div>
                             )}
-                            <p>
-                              {lead.contact} · {lead.firm}
-                            </p>
-                            <div className="lead-meta">
-                              <strong>{lead.signal}</strong>
-                              <span>{lead.value}</span>
-                              <span>{lead.type}</span>
+                            <div className="lead-copy">
+                              <div className="lead-title">
+                                {tab === "Architects / DAs"
+                                  ? lead.firm
+                                  : lead.project}
+                                <span>{lead.score} · high</span>
+                              </div>
+                              {tab === "Architects / DAs" && (
+                                <b>{lead.project}</b>
+                              )}
+                              <p>
+                                {lead.contact} · {lead.firm}
+                              </p>
+                              <div className="lead-meta">
+                                <strong>{lead.signal}</strong>
+                                <span>{lead.value}</span>
+                                <span>{lead.type}</span>
+                              </div>
                             </div>
-                          </div>
-                          <span className="contact-status">
-                            <Check size={14} />{" "}
-                            {lead.contacted ? "Contacted" : "Contact ready"}
-                          </span>
-                        </button>
+                            <span className="contact-status">
+                              <Check size={14} />{" "}
+                              {lead.contacted ? "Contacted" : "Contact ready"}
+                            </span>
+                          </button>
+                        </details>
                       ))}
                     </details>
                   ))
                 )}
               </div>
             </section>
-            <MapPanel items={visible} open={open} />
+            {tab !== "Buyers agents" && (
+              <OpportunityMap items={visible} onSelect={open} theme={theme} />
+            )}
           </div>
         ) : (
           <section className="sent-list">
@@ -681,68 +555,5 @@ export function Workspace() {
         </div>
       )}
     </div>
-  );
-}
-function MapPanel({
-  items,
-  open,
-}: {
-  items: Item[];
-  open: (item: Item) => void;
-}) {
-  return (
-    <section className="map" aria-label="Illustrative opportunity map">
-      <div className="map-label">
-        <strong>Opportunity map</strong>
-        <span>{items.length} plotted · fictional</span>
-      </div>
-      <svg
-        viewBox="0 0 520 610"
-        preserveAspectRatio="xMidYMid slice"
-        aria-hidden="true"
-      >
-        <rect width="520" height="610" fill="#dfe2de" />
-        <path
-          d="M0 95 Q140 50 230 110 T520 100 M0 225 Q140 195 235 245 T520 210 M0 380 Q180 320 250 370 T520 355 M0 520 Q160 470 265 510 T520 490 M90 0 Q120 150 80 280 T105 610 M245 0 Q220 150 270 310 T245 610 M410 0 Q350 160 405 300 T400 610"
-          fill="none"
-          stroke="#fff"
-          strokeWidth="10"
-          opacity=".8"
-        />
-        <path
-          d="M-40 580 Q165 430 215 320 T560 130"
-          fill="none"
-          stroke="#b8cbbf"
-          strokeWidth="60"
-          opacity=".7"
-        />
-        <path
-          d="M-40 580 Q165 430 215 320 T560 130"
-          fill="none"
-          stroke="#f5f7f4"
-          strokeWidth="5"
-        />
-      </svg>
-      <div className="map-overlay">
-        {items.slice(0, 6).map((item, i) => (
-          <button
-            key={item.id}
-            title={`Open ${item.project}`}
-            aria-label={`Open ${item.project} on map`}
-            onClick={() => open(item)}
-            style={{
-              left: `${[24, 45, 66, 31, 75, 51][i]}%`,
-              top: `${[25, 40, 28, 62, 64, 78][i]}%`,
-            }}
-          >
-            <MapPin size={14} />
-            {item.score}
-          </button>
-        ))}
-      </div>
-      <span className="map-disclaimer">
-        Illustrative map · not real locations
-      </span>
-    </section>
   );
 }

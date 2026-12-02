@@ -27,7 +27,7 @@ Visit `http://localhost:3000`. To validate: `npm run lint`, `npm run typecheck`,
 
 ## Architecture and design
 
-Next.js App Router renders the page shell; a client component owns transient demo state and imports typed, static fixtures. No network calls, remote fonts, scraping, email, AI model or production service are involved. See [architecture](docs/ARCHITECTURE.md), [design system](docs/DESIGN_SYSTEM.md), [design decisions](docs/DESIGN_DECISIONS.md) and [demo data](docs/DEMO_DATA.md).
+Next.js App Router renders the page shell; a client component owns transient demo state and imports typed, static fixtures. Fonts are served with the application. The interactive map requests public OpenStreetMap tiles; it uses invented marker positions. No scraping, email, AI model or production service is involved. See [architecture](docs/ARCHITECTURE.md), [design system](docs/DESIGN_SYSTEM.md), [design decisions](docs/DESIGN_DECISIONS.md) and [demo data](docs/DEMO_DATA.md).
 
 ## Agent workflows
 
