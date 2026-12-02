@@ -8,10 +8,10 @@ A small outreach intelligence workspace for exploring fictional development oppo
 
 ## What it does
 
-- Explore, search, filter and sort six synthetic opportunities.
+- Explore, search, filter and sort fictional opportunities across three contact categories.
 - Review project signals, indicative scores and fictional architecture contacts.
 - Simulate research, edit a sample email and approve it locally. Nothing is sent.
-- Inspect sample activity and reset the session. Reloading also resets all changes.
+- Inspect the simulated sent log and reset the session. Reloading also resets all changes.
 - Use the workspace on desktop or mobile, including keyboard access to the detail panel.
 
 ## Run locally

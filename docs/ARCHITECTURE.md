@@ -8,6 +8,6 @@ flowchart LR
   State --> Reset[Reset or reload]
 ```
 
-`src/app` contains the route, metadata and global tokens. `src/components/workspace.tsx` owns navigation, filters, the detail panel, mock research and approval state. `src/lib/demo.ts` defines the data and deterministic draft template. There are no application API routes, outbound service calls, authentication or shared database. Visitors enter the demo directly; state exists only in their browser tab and resets on reload. Inputs are bounded, rendered as text by React and checked for non-empty subject and body before approval.
+`src/app` contains the route, metadata and global tokens. `src/components/workspace.tsx` owns category tabs, filters, illustrative map, detail drawer, mock research and approval state. `src/lib/demo.ts` defines the data and deterministic draft template. There are no application API routes, outbound service calls, authentication or shared database. Visitors enter the demo directly; state exists only in their browser tab and resets on reload. Inputs are bounded, rendered as text by React and checked for non-empty subject and body before approval.
 
 Mock research updates the stage after a short delay and displays fixture text. Draft approval updates in-memory state only; it does not save edited content, send mail or call a model. The activity list combines labelled sample history with actions in the current session. This architecture is intentionally unsuitable for real contact data or multi-user use.

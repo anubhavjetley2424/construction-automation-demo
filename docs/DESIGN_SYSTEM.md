@@ -1,9 +1,7 @@
 # Design system
 
-The system is implemented in `src/app/globals.css` and `src/components/workspace.tsx`. CSS variables define ink `#1d2926`, muted text `#738079`, border `#e6eae6`, canvas `#f8faf8`, white surfaces and green accent `#335e4d`. Statuses use text plus restrained colour: neutral for new, ochre for research, green for draft and blue for approved. Do not use colour alone to communicate state.
+The workspace uses a dark canvas (`#101010`), panel (`#1b1b1b`), border (`#353535`) and light text by default, with an optional light theme. Emerald highlights interactive research and approval actions; muted violet appears in the source mix chart. Text accompanies status colours. The system uses local Arial/Inter fallback fonts, a Georgia display heading, 8–24px spacing and 8–12px radii.
 
-Arial/system sans fonts are used without external requests. Type ranges from 9–10px uppercase metadata to 36px overview headings; body copy is generally 12–14px. The spacing rhythm uses 6, 8, 12, 16, 24, 32 and 42px steps. Panels use 10px corners; controls use 7px. Borders create hierarchy; shadows are reserved for the detail overlay.
+The page contains a persistent top bar, six metric tiles, supply panel, category tabs, suggestion panels, grouped opportunity list, illustrative map and a full-height review drawer. Shared controls use visible focus indicators. At 1100px metrics wrap, and at 760px the map and review columns stack. The map is a local SVG schematic, not a real geographic map.
 
-The sidebar, top bar, content container, metrics and table are shared layout primitives. Reusable patterns include primary/secondary buttons, text actions, labelled search and select controls, status labels, tables, notifications and a keyboard-operable detail dialog. The opportunity table scrolls horizontally on narrow screens. At 1100px the insight panel moves below the table; at 760px the sidebar becomes a menu and metrics become two columns. Focus outlines and reduced-motion handling are supplied globally.
-
-The overview and opportunities views serve as the component showcase; there is no separate gallery.
+The workspace itself demonstrates component states; there is no separate gallery.

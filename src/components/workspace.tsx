@@ -1,717 +1,748 @@
 "use client";
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  Activity,
-  ArrowDownUp,
-  ArrowRight,
-  Building2,
   Check,
   ChevronDown,
-  CircleHelp,
-  FileText,
-  LayoutGrid,
-  Lightbulb,
-  Mail,
-  Menu,
-  RotateCcw,
+  ChevronLeft,
+  ChevronRight,
+  ImageIcon,
+  MapPin,
+  RefreshCw,
   Search,
   Sparkles,
+  Sun,
+  Moon,
   X,
 } from "lucide-react";
-import { draftFor, seed, type Lead, type Stage } from "../lib/demo";
+import { draftFor, seed, type Lead } from "../lib/demo";
 
-type View = "Overview" | "Opportunities" | "Drafts" | "Activity";
-const nav: { name: View; icon: typeof LayoutGrid }[] = [
-  { name: "Overview", icon: LayoutGrid },
-  { name: "Opportunities", icon: Building2 },
-  { name: "Drafts", icon: Mail },
-  { name: "Activity", icon: Activity },
+type Tab = "Selling agents" | "Architects / DAs" | "Buyers agents" | "Sent log";
+type Item = Lead & { category: Exclude<Tab, "Sent log">; contacted: boolean };
+const initial: Item[] = [
+  ...seed.map((lead, i) => ({
+    ...lead,
+    category: "Selling agents" as const,
+    contacted: i === 3,
+  })),
+  ...seed.slice(0, 4).map((lead, i) => ({
+    ...lead,
+    id: `DA-${i}`,
+    category: "Architects / DAs" as const,
+    contacted: i === 2,
+  })),
+  ...seed.slice(2, 5).map((lead, i) => ({
+    ...lead,
+    id: `BA-${i}`,
+    category: "Buyers agents" as const,
+    contacted: false,
+  })),
 ];
-const statusClass = (s: Stage) => s.toLowerCase().replace(" ", "-");
+const tabs: Tab[] = [
+  "Selling agents",
+  "Architects / DAs",
+  "Buyers agents",
+  "Sent log",
+];
+
 export function Workspace() {
-  const [view, setView] = useState<View>("Overview"),
-    [leads, setLeads] = useState(seed),
-    [query, setQuery] = useState(""),
-    [filter, setFilter] = useState("All stages"),
-    [sort, setSort] = useState(true),
-    [selected, setSelected] = useState<string | null>(null),
-    [editing, setEditing] = useState(false),
-    [subject, setSubject] = useState(""),
-    [body, setBody] = useState(""),
+  const [items, setItems] = useState(initial),
+    [tab, setTab] = useState<Tab>("Selling agents"),
+    [search, setSearch] = useState(""),
+    [sort, setSort] = useState("score"),
+    [newOnly, setNewOnly] = useState(false),
+    [selected, setSelected] = useState<Item | null>(null),
+    [theme, setTheme] = useState<"dark" | "light">("dark"),
     [notice, setNotice] = useState(""),
     [busy, setBusy] = useState(false),
-    [activity, setActivity] = useState<string[]>([
-      "Draft prepared for Willow Court",
-      "Quarry House added to research",
-      "The Orchard draft approved",
-    ]),
-    [menu, setMenu] = useState(false);
-  const drawerRef = useRef<HTMLDivElement>(null);
+    [research, setResearch] = useState<string | null>(null),
+    [draft, setDraft] = useState({ subject: "", body: "" }),
+    [sent, setSent] = useState<string[]>(["FN-101"]),
+    [carousel, setCarousel] = useState(0);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const detailRef = useRef<HTMLElement>(null);
   useEffect(() => {
     if (!selected) return;
-    const previous = document.activeElement as HTMLElement | null;
-    const drawer = drawerRef.current;
-    const close = drawer?.querySelector<HTMLButtonElement>("button");
-    close?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setSelected(null);
-        return;
-      }
-      if (e.key !== "Tab" || !drawer) return;
-      const nodes = Array.from(
-        drawer.querySelectorAll<HTMLElement>(
-          "button:not([disabled]), input, textarea, select, [href]",
-        ),
-      );
-      if (!nodes.length) return;
-      const first = nodes[0],
-        last = nodes[nodes.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
+    const prev = document.activeElement as HTMLElement;
+    closeRef.current?.focus();
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelected(null);
+      if (e.key === "Tab" && detailRef.current) {
+        const controls = Array.from(
+          detailRef.current.querySelectorAll<HTMLElement>(
+            "button:not([disabled]), input, textarea, select, a[href]",
+          ),
+        );
+        if (
+          controls.length &&
+          e.shiftKey &&
+          document.activeElement === controls[0]
+        ) {
+          e.preventDefault();
+          controls[controls.length - 1].focus();
+        } else if (
+          controls.length &&
+          !e.shiftKey &&
+          document.activeElement === controls[controls.length - 1]
+        ) {
+          e.preventDefault();
+          controls[0].focus();
+        }
       }
     };
-    document.addEventListener("keydown", onKey);
+    document.addEventListener("keydown", key);
     return () => {
-      document.removeEventListener("keydown", onKey);
-      previous?.focus();
+      document.removeEventListener("keydown", key);
+      prev?.focus();
     };
   }, [selected]);
-  const active = leads.find((l) => l.id === selected);
-  const filtered = useMemo(
+  const visible = useMemo(
     () =>
-      leads
+      items
         .filter(
-          (l) =>
-            (filter === "All stages" || l.stage === filter) &&
-            `${l.project} ${l.firm} ${l.area}`
+          (x) =>
+            x.category === tab &&
+            (!newOnly || !x.contacted) &&
+            `${x.project} ${x.firm} ${x.contact} ${x.area}`
               .toLowerCase()
-              .includes(query.toLowerCase()),
+              .includes(search.toLowerCase()),
         )
-        .sort((a, b) => (sort ? b.score - a.score : a.score - b.score)),
-    [leads, filter, query, sort],
+        .sort((a, b) =>
+          sort === "score"
+            ? b.score - a.score
+            : a.project.localeCompare(b.project),
+        ),
+    [items, tab, newOnly, search, sort],
   );
-  const update = (id: string, stage: Stage) =>
-    setLeads((items) => items.map((l) => (l.id === id ? { ...l, stage } : l)));
-  const open = (lead: Lead) => {
-    setSelected(lead.id);
-    setEditing(false);
-  };
-  const startDraft = () => {
-    if (!active) return;
-    const draft = draftFor(active);
-    setSubject(draft.subject);
-    setBody(draft.body);
-    setEditing(true);
-  };
-  const approve = () => {
-    if (!active || !subject.trim() || !body.trim()) {
-      setNotice("Add a subject and message before approving.");
-      return;
-    }
-    update(active.id, "Approved");
-    setActivity((a) => [`Draft approved for ${active.project}`, ...a]);
-    setEditing(false);
-    setNotice("Draft approved in this demo. Nothing was sent.");
-  };
-  const enrich = () => {
-    if (!active) return;
-    const id = active.id,
-      name = active.project;
-    setBusy(true);
+  const allSales = items.filter((x) => x.category === "Selling agents");
+  const open = (item: Item) => {
+    setSelected(item);
+    setDraft(draftFor(item));
+    setResearch(null);
     setNotice("");
-    window.setTimeout(() => {
-      setBusy(false);
-      update(id, "Researching");
-      setActivity((a) => [`Research simulated for ${name}`, ...a]);
-      setNotice("Synthetic research refreshed. Review the notes below.");
-    }, 500);
   };
   const reset = () => {
-    setLeads(seed);
-    setActivity([
-      "Draft prepared for Willow Court",
-      "Quarry House added to research",
-      "The Orchard draft approved",
-    ]);
+    setItems(initial);
+    setSent(["FN-101"]);
+    setTab("Selling agents");
     setSelected(null);
-    setEditing(false);
-    setQuery("");
-    setFilter("All stages");
-    setView("Overview");
-    setMenu(false);
-    setNotice("Demo reset to its starting state.");
+    setSearch("");
+    setNewOnly(false);
+    setNotice("Demo reset. No information was sent.");
   };
-  const go = (v: View) => {
-    setView(v);
-    setMenu(false);
-    setQuery("");
-    setFilter("All stages");
+  const refreshResearch = () => {
+    if (!selected) return;
+    setBusy(true);
+    window.setTimeout(() => {
+      setBusy(false);
+      setResearch(selected.note);
+    }, 450);
   };
+  const approve = () => {
+    if (!selected || !draft.subject.trim() || !draft.body.trim()) {
+      setNotice("Add a subject and message before recording this draft.");
+      return;
+    }
+    setSent((s) => (s.includes(selected.id) ? s : [selected.id, ...s]));
+    setItems((xs) =>
+      xs.map((x) => (x.id === selected.id ? { ...x, contacted: true } : x)),
+    );
+    setNotice("Simulated outreach recorded. No email was sent.");
+    setSelected(null);
+  };
+  const suggested = visible.length
+    ? visible[carousel % visible.length]
+    : undefined;
   return (
-    <div className="app">
+    <div className={`hub ${theme}`}>
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <aside className={`sidebar ${menu ? "sidebar-open" : ""}`}>
-        <div className="brand">
-          <span className="brand-mark">
-            <span />
-          </span>
-          <span>
-            fieldnote<small>OUTREACH INTELLIGENCE</small>
-          </span>
+      <div className="demo-banner">
+        <span>
+          <Sparkles size={14} /> Synthetic demo · Fictional leads and simulated
+          outreach
+        </span>
+        <button onClick={reset}>
+          <RefreshCw size={13} /> Reset demo
+        </button>
+      </div>
+      <nav className="topnav" aria-label="Workspace navigation">
+        <div className="mark" aria-label="Fieldnote">
+          F
         </div>
-        <div className="workspace-label">
-          WORKSPACE <ChevronDown size={13} />
+        <div className="topnav-center">
+          <span>Outreach Hub</span>
         </div>
-        <div className="workspace-name">
-          <span className="workspace-icon">F</span>
-          <span>
-            Demo workspace<small>Personal workspace</small>
-          </span>
-        </div>
-        <div className="nav-label">WORKSPACE</div>
-        <nav aria-label="Main navigation">
-          {nav.map(({ name, icon: Icon }) => (
-            <button
-              key={name}
-              className={`nav-item ${view === name ? "active" : ""}`}
-              onClick={() => go(name)}
-              aria-current={view === name ? "page" : undefined}
-            >
-              <Icon size={17} />
-              {name}
-              {name === "Drafts" && (
-                <span className="nav-count">
-                  {leads.filter((l) => l.stage === "Draft ready").length}
-                </span>
-              )}
-            </button>
-          ))}
-        </nav>
-        <div className="side-bottom">
-          <div className="side-note">
-            <Sparkles size={16} />
-            <div>
-              <strong>A safe place to explore</strong>
-              <p>Everything here is fictional. No messages are sent.</p>
-            </div>
+        <button
+          className="icon-button"
+          onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+          aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+        >
+          {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
+        </button>
+      </nav>
+      <main id="main" className="hub-main">
+        <header className="hub-header">
+          <div>
+            <p className="eyebrow">RELATIONSHIP OUTREACH</p>
+            <h1>Outreach Hub</h1>
+            <p className="header-copy">
+              Find new agents, architects and referral partners, then review
+              opportunities for human-approved outreach.
+            </p>
           </div>
-          <button className="reset" onClick={reset}>
-            <RotateCcw size={15} /> Reset demo
+          <button className="control" onClick={reset}>
+            <RefreshCw size={14} /> Refresh demo
           </button>
-        </div>
-      </aside>
-      <div className="content">
-        <header className="topbar">
-          <button
-            className="mobile-menu icon-button"
-            onClick={() => setMenu(!menu)}
-            aria-label="Toggle navigation"
-          >
-            <Menu size={19} />
-          </button>
-          <div className="breadcrumb">
-            Workspace <span>/</span> <strong>{view}</strong>
-          </div>
-          <div className="top-right">
-            <span className="demo-pill">
-              <span /> SYNTHETIC DEMO
-            </span>
-            <button
-              className="icon-button help"
-              aria-label="About this demo"
-              onClick={() =>
-                setNotice(
-                  "All records are fictional. Research and approvals are simulated in your browser; nothing is sent.",
-                )
-              }
-            >
-              <CircleHelp size={18} />
-            </button>
-            <div className="avatar" aria-label="Demo user">
-              D
-            </div>
-          </div>
         </header>
-        <main id="main" className="main">
-          {notice && (
-            <div className="notice" role="status">
-              {notice}
-              <button
-                onClick={() => setNotice("")}
-                aria-label="Dismiss notification"
-              >
-                <X size={16} />
-              </button>
+        {notice && (
+          <div className="notice" role="status">
+            {notice}
+            <button aria-label="Dismiss" onClick={() => setNotice("")}>
+              <X size={15} />
+            </button>
+          </div>
+        )}
+        <section className="stats" aria-label="Pipeline summary">
+          {[
+            ["Sales tracked", allSales.length],
+            [
+              "DAs tracked",
+              items.filter((x) => x.category === "Architects / DAs").length,
+            ],
+            [
+              "Buyers agents",
+              items.filter((x) => x.category === "Buyers agents").length,
+            ],
+            ["Contacts ready", items.length],
+            ["Approved drafts", sent.length],
+            ["Follow-ups due", 1],
+          ].map(([label, n]) => (
+            <div className="stat" key={label}>
+              <strong>{n}</strong>
+              <span>{label}</span>
             </div>
-          )}
-          {view === "Overview" && (
-            <>
-              <div className="page-heading">
-                <div>
-                  <div className="eyebrow">
-                    YOUR WORKSPACE <span> / </span> OVERVIEW
-                  </div>
-                  <h1>
-                    Good opportunities start
-                    <br className="desktop-break" /> with better context
-                    <span className="heading-dot">.</span>
-                  </h1>
-                  <p>
-                    Find the right projects, understand the details, and make
-                    every introduction more thoughtful.
-                  </p>
-                </div>
-                <button
-                  className="button primary"
-                  onClick={() => go("Opportunities")}
-                >
-                  Explore opportunities <ArrowRight size={16} />
-                </button>
-              </div>
-              <div className="section-header snapshot-title">
-                <div>
-                  <h2>Pipeline snapshot</h2>
-                  <p>A quick look at your workspace</p>
-                </div>
-                <span className="period">
-                  Demo data <ChevronDown size={14} />
-                </span>
-              </div>
-              <div className="metrics">
-                <Metric
-                  label="OPPORTUNITIES"
-                  value={String(leads.length).padStart(2, "0")}
-                  sub="Across your workspace"
-                  icon={<Building2 size={18} />}
-                />
-                <Metric
-                  label="IN RESEARCH"
-                  value={String(
-                    leads.filter((l) => l.stage === "Researching").length,
-                  ).padStart(2, "0")}
-                  sub="Ready for a closer look"
-                  icon={<Search size={18} />}
-                />
-                <Metric
-                  label="DRAFTS TO REVIEW"
-                  value={String(
-                    leads.filter((l) => l.stage === "Draft ready").length,
-                  ).padStart(2, "0")}
-                  sub="Waiting for your review"
-                  icon={<FileText size={18} />}
-                />
-                <Metric
-                  label="APPROVED"
-                  value={String(
-                    leads.filter((l) => l.stage === "Approved").length,
-                  ).padStart(2, "0")}
-                  sub="Reviewed in this session"
-                  icon={<Check size={18} />}
-                />
-              </div>
-              <div className="overview-grid">
-                <section className="table-panel">
-                  <div className="section-header panel-head">
-                    <div>
-                      <div className="eyebrow">THE SHORTLIST</div>
-                      <h2>Opportunities to explore</h2>
-                      <p>Ranked by indicative opportunity score</p>
-                    </div>
-                    <button
-                      className="text-button"
-                      onClick={() => go("Opportunities")}
-                    >
-                      View all <ArrowRight size={15} />
-                    </button>
-                  </div>
-                  <LeadTable
-                    leads={leads
-                      .slice()
-                      .sort((a, b) => b.score - a.score)
-                      .slice(0, 4)}
-                    open={open}
-                  />
-                </section>
-                <aside className="insight-panel">
-                  <div className="insight-top">
-                    <span className="insight-icon">
-                      <Lightbulb size={18} />
-                    </span>
-                    <span>WORKSPACE NOTE</span>
-                  </div>
-                  <h3>
-                    Make the first move
-                    <br />a considered one.
-                  </h3>
-                  <p>
-                    Use project signals and research notes to decide where a
-                    conversation could be useful.
-                  </p>
-                  <div className="insight-rule" />
-                  <div className="insight-bottom">
-                    <span>01 / 03</span>
-                    <button onClick={() => go("Opportunities")}>
-                      Explore the pipeline <ArrowRight size={15} />
-                    </button>
-                  </div>
-                </aside>
-              </div>
-              <div className="bottom-line">
-                <span>
-                  <span className="live-dot" /> Your demo workspace is ready
-                </span>
-                <span>All information is synthetic</span>
-              </div>
-            </>
-          )}
-          {view === "Opportunities" && (
-            <>
-              <div className="interior-heading">
-                <div className="eyebrow">YOUR WORKSPACE / PIPELINE</div>
-                <h1>
-                  Opportunities<span className="heading-dot">.</span>
-                </h1>
+          ))}
+        </section>
+        {tab === "Selling agents" && (
+          <section className="supply">
+            <div className="supply-heading">
+              <div>
+                <p className="eyebrow">SALES OPPORTUNITY SUPPLY</p>
+                <h2>Are listings keeping up with outreach?</h2>
                 <p>
-                  Explore fictional projects and decide where to focus next.
+                  A simulated view of the tracked sale pool, contact readiness
+                  and outreach activity.
                 </p>
               </div>
-              <div className="toolbar">
-                <label className="search">
-                  <Search size={17} />
-                  <span className="sr-only">Search opportunities</span>
-                  <input
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Search projects, firms or areas"
-                  />
-                </label>
-                <label className="select-wrap">
-                  <span className="sr-only">Filter by stage</span>
-                  <select
-                    value={filter}
-                    onChange={(e) => setFilter(e.target.value)}
-                  >
-                    <option>All stages</option>
-                    <option>New</option>
-                    <option>Researching</option>
-                    <option>Draft ready</option>
-                    <option>Approved</option>
-                  </select>
-                </label>
-                <button
-                  className="button secondary"
-                  onClick={() => setSort(!sort)}
-                >
-                  <ArrowDownUp size={15} /> Score{" "}
-                  {sort ? "high to low" : "low to high"}
-                </button>
+              <div className="pills">
+                <span>
+                  Pool <b>{allSales.length}</b>
+                </span>
+                <span>
+                  Contact ready <b>{allSales.length}</b>
+                </span>
+                <span>
+                  Outreach recorded{" "}
+                  <b>{allSales.filter((x) => x.contacted).length}</b>
+                </span>
+                <span>
+                  Not contacted{" "}
+                  <b>{allSales.filter((x) => !x.contacted).length}</b>
+                </span>
               </div>
-              <div className="results-label">
-                {filtered.length}{" "}
-                {filtered.length === 1 ? "OPPORTUNITY" : "OPPORTUNITIES"}
-              </div>
-              <section className="table-panel">
-                <LeadTable leads={filtered} open={open} />
-                {filtered.length === 0 && (
-                  <div className="empty">
-                    <Search size={22} />
-                    <h3>No opportunities found</h3>
-                    <p>Try another search or clear the stage filter.</p>
-                    <button
-                      className="text-button"
-                      onClick={() => {
-                        setQuery("");
-                        setFilter("All stages");
-                      }}
-                    >
-                      Clear filters
-                    </button>
-                  </div>
-                )}
-              </section>
-            </>
-          )}
-          {view === "Drafts" && (
-            <>
-              <div className="interior-heading">
-                <div className="eyebrow">YOUR WORKSPACE / OUTREACH</div>
-                <h1>
-                  Drafts<span className="heading-dot">.</span>
-                </h1>
-                <p>Review the context and approve a simulated introduction.</p>
-              </div>
-              <section className="table-panel">
-                <LeadTable
-                  leads={leads.filter(
-                    (l) => l.stage === "Draft ready" || l.stage === "Approved",
-                  )}
-                  open={open}
-                />
-              </section>
-              <p className="quiet-note">
-                Approvals are local to this session. Fieldnote never sends
-                email.
-              </p>
-            </>
-          )}
-          {view === "Activity" && (
-            <>
-              <div className="interior-heading">
-                <div className="eyebrow">YOUR WORKSPACE / HISTORY</div>
-                <h1>
-                  Activity<span className="heading-dot">.</span>
-                </h1>
-                <p>A record of simulated actions in this workspace.</p>
-              </div>
-              <div className="activity-list">
-                {activity.map((item, i) => (
-                  <div className="activity-row" key={`${item}-${i}`}>
-                    <span className="activity-dot" />
-                    <div>
-                      <strong>{item}</strong>
-                      <p>
-                        {i < activity.length - 3
-                          ? "This session"
-                          : "Sample history"}
-                      </p>
+            </div>
+            <div className="supply-grid">
+              <div className="supply-box">
+                <div className="box-title">
+                  SAVED LISTING LINKS BY SOURCE <span>Sample pool</span>
+                </div>
+                {[
+                  ["Sample listings", 4],
+                  ["Sample network", 2],
+                ].map(([name, count]) => (
+                  <div className="bar-row" key={name}>
+                    <span>{name}</span>
+                    <div className="bar-track">
+                      <i style={{ width: `${Number(count) * 25}%` }} />
                     </div>
-                    <span>
-                      {i < activity.length - 3
-                        ? "Just now"
-                        : ["Today", "Yesterday", "3 days ago"][
-                            i - (activity.length - 3)
-                          ]}
-                    </span>
+                    <span>{count} · synthetic</span>
                   </div>
                 ))}
+                <div className="box-footer">
+                  Sources and counts are fictional, for demonstration only.
+                </div>
               </div>
-            </>
+              <div className="supply-aside">
+                <div className="supply-box">
+                  <div className="box-title">OUTREACH PACE</div>
+                  <div className="pace">
+                    <div>
+                      <strong>1</strong>
+                      <span>properties · 7 days</span>
+                    </div>
+                    <div>
+                      <strong>2</strong>
+                      <span>properties · 30 days</span>
+                    </div>
+                  </div>
+                </div>
+                <div className="supply-box">
+                  <div className="box-title">
+                    INTAKE HISTORY <span>6 / 6 tracked</span>
+                  </div>
+                  <p>
+                    Sample first-seen dates make it possible to review intake
+                    over time. Scores are prompts for review, not decisions.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+        <div className="toolbar">
+          <div className="tabs" role="tablist" aria-label="Opportunity type">
+            {tabs.map((t) => (
+              <button
+                role="tab"
+                aria-selected={tab === t}
+                key={t}
+                onClick={() => {
+                  setTab(t);
+                  setSearch("");
+                  setNewOnly(false);
+                  setCarousel(0);
+                }}
+                className={tab === t ? "active" : ""}
+              >
+                {t}{" "}
+                <span>
+                  {t === "Sent log"
+                    ? sent.length
+                    : items.filter((x) => x.category === t).length}
+                </span>
+              </button>
+            ))}
+          </div>
+          {tab === "Selling agents" && (
+            <button
+              className={`green-button ${newOnly ? "selected" : ""}`}
+              aria-pressed={newOnly}
+              onClick={() => setNewOnly(!newOnly)}
+            >
+              Agents Not Yet Contacted
+            </button>
           )}
-        </main>
-      </div>
-      {active && (
+          {tab !== "Sent log" && (
+            <div className="filters">
+              <label className="search">
+                <Search size={14} />
+                <span className="sr-only">
+                  Search contacts or opportunities
+                </span>
+                <input
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search contacts or opportunities"
+                />
+              </label>
+              <label className="sort">
+                <span>Sort</span>
+                <select
+                  aria-label="Sort opportunities"
+                  value={sort}
+                  onChange={(e) => setSort(e.target.value)}
+                >
+                  <option value="score">Score + freshness</option>
+                  <option value="name">Project name</option>
+                </select>
+              </label>
+            </div>
+          )}
+        </div>
+        {(tab === "Selling agents" || tab === "Architects / DAs") && (
+          <div className="recommendations">
+            {[
+              tab === "Selling agents"
+                ? "Suggested next agent"
+                : "Suggested next architecture contact",
+              tab === "Selling agents"
+                ? "Property to look out for"
+                : "Application to review",
+            ].map((title, i) => (
+              <section className="recommendation" key={title}>
+                <div className="rec-top">
+                  <p className="eyebrow">{title}</p>
+                  <div>
+                    <button
+                      aria-label={`Previous ${title}`}
+                      onClick={() => setCarousel((n) => Math.max(0, n - 1))}
+                    >
+                      <ChevronLeft size={15} />
+                    </button>
+                    <span>
+                      {visible.length ? (carousel % visible.length) + 1 : 0} /{" "}
+                      {visible.length}
+                    </span>
+                    <button
+                      aria-label={`Next ${title}`}
+                      onClick={() => setCarousel((n) => n + 1)}
+                    >
+                      <ChevronRight size={15} />
+                    </button>
+                  </div>
+                </div>
+                {suggested ? (
+                  <>
+                    <h3>{i === 0 ? suggested.contact : suggested.project}</h3>
+                    <p>
+                      {i === 0
+                        ? suggested.firm
+                        : `${suggested.area} · ${suggested.type}`}
+                    </p>
+                    <p className="rec-score">
+                      Score {suggested.score} · {suggested.signal}
+                    </p>
+                    <button
+                      className="outline-green"
+                      onClick={() => open(suggested)}
+                    >
+                      <Search size={14} /> Review opportunity
+                    </button>
+                    <small>Demonstration data requires human review.</small>
+                  </>
+                ) : (
+                  <p>No matching opportunity available.</p>
+                )}
+              </section>
+            ))}
+          </div>
+        )}
+        {tab !== "Sent log" ? (
+          <div className="board">
+            <section className="lead-list">
+              <div className="list-head">
+                <span>
+                  {tab === "Selling agents"
+                    ? "AREA / SELLING AGENT"
+                    : tab === "Architects / DAs"
+                      ? "ARCHITECT FIRM / CONTACT"
+                      : "REGION OF ACTIVITY"}
+                </span>
+                <span>COUNT / BEST SCORE</span>
+              </div>
+              <div className="list-content">
+                {visible.length === 0 ? (
+                  <div className="empty">No opportunities match this view.</div>
+                ) : (
+                  Object.entries(
+                    Object.groupBy(visible, (x) =>
+                      tab === "Architects / DAs" ? x.firm : x.area,
+                    ),
+                  ).map(([group, leads], index) => (
+                    <details
+                      key={group}
+                      open={index === 0 || search.length > 0}
+                    >
+                      <summary>
+                        <ChevronDown size={14} />
+                        <strong>{group}</strong>
+                        <span>
+                          {leads?.length} · best{" "}
+                          {Math.max(...(leads ?? []).map((x) => x.score))}
+                        </span>
+                      </summary>
+                      {leads?.map((lead) => (
+                        <button
+                          className="lead"
+                          key={lead.id}
+                          onClick={() => open(lead)}
+                        >
+                          {tab === "Selling agents" && (
+                            <div className="image-placeholder">
+                              <ImageIcon size={20} />
+                              <span>{lead.score}</span>
+                            </div>
+                          )}
+                          <div className="lead-copy">
+                            <div className="lead-title">
+                              {tab === "Architects / DAs"
+                                ? lead.firm
+                                : lead.project}
+                              <span>{lead.score} · high</span>
+                            </div>
+                            {tab === "Architects / DAs" && (
+                              <b>{lead.project}</b>
+                            )}
+                            <p>
+                              {lead.contact} · {lead.firm}
+                            </p>
+                            <div className="lead-meta">
+                              <strong>{lead.signal}</strong>
+                              <span>{lead.value}</span>
+                              <span>{lead.type}</span>
+                            </div>
+                          </div>
+                          <span className="contact-status">
+                            <Check size={14} />{" "}
+                            {lead.contacted ? "Contacted" : "Contact ready"}
+                          </span>
+                        </button>
+                      ))}
+                    </details>
+                  ))
+                )}
+              </div>
+            </section>
+            <MapPanel items={visible} open={open} />
+          </div>
+        ) : (
+          <section className="sent-list">
+            <div className="sent-info">
+              The entries below are simulated. No messages leave this demo.
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>TYPE</th>
+                  <th>OPPORTUNITY</th>
+                  <th>CONTACT</th>
+                  <th>SUBJECT</th>
+                  <th>STATUS</th>
+                </tr>
+              </thead>
+              <tbody>
+                {sent.map((id) => {
+                  const item = items.find((x) => x.id === id);
+                  return item ? (
+                    <tr key={id}>
+                      <td>{item.category}</td>
+                      <td>
+                        <button className="link" onClick={() => open(item)}>
+                          {item.project}
+                        </button>
+                      </td>
+                      <td>{item.contact}</td>
+                      <td>{draftFor(item).subject}</td>
+                      <td>Simulated</td>
+                    </tr>
+                  ) : null;
+                })}
+              </tbody>
+            </table>
+          </section>
+        )}
+        <p className="footer-note">
+          Synthetic data only · No scraping, live AI, email delivery or
+          production connections.
+        </p>
+      </main>
+      {selected && (
         <div
-          className="overlay"
+          className="modal-backdrop"
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) setSelected(null);
           }}
         >
-          <div
-            ref={drawerRef}
-            className="drawer"
+          <section
+            className="detail"
+            ref={detailRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="detail-title"
           >
-            <div className="drawer-head">
-              <div className="eyebrow">OPPORTUNITY / {active.id}</div>
+            <header className="detail-header">
+              <div>
+                <p className="eyebrow">
+                  {selected.category === "Selling agents"
+                    ? "SALES OPPORTUNITY"
+                    : selected.category === "Architects / DAs"
+                      ? "DEVELOPMENT OPPORTUNITY"
+                      : "REFERRAL PARTNER"}
+                </p>
+                <h2 id="detail-title">{selected.project}</h2>
+                <p>
+                  {selected.contact} · {selected.firm} · {selected.area}
+                </p>
+              </div>
               <button
                 className="icon-button"
+                ref={closeRef}
                 onClick={() => setSelected(null)}
-                aria-label="Close details"
+                aria-label="Close opportunity"
               >
-                <X size={20} />
+                <X size={18} />
               </button>
-            </div>
-            <div className="drawer-body">
-              {notice && (
-                <p className="drawer-notice" role="status">
-                  {notice}
-                </p>
-              )}
-              <div className="detail-title">
-                <div>
-                  <h2 id="detail-title">{active.project}</h2>
-                  <p>
-                    {active.area} · {active.type}
-                  </p>
-                </div>
-                <span className={`status ${statusClass(active.stage)}`}>
-                  {active.stage}
-                </span>
+            </header>
+            {notice && (
+              <div className="notice" role="alert">
+                {notice}
               </div>
-              <div className="detail-grid">
-                <div>
-                  <span>OPPORTUNITY SCORE</span>
-                  <strong>
-                    {active.score}
-                    <small> / 100</small>
-                  </strong>
-                </div>
-                <div>
-                  <span>INDICATIVE VALUE</span>
-                  <strong>{active.value}</strong>
-                </div>
-              </div>
-              <div className="detail-section">
-                <div className="eyebrow">PROJECT SIGNAL</div>
-                <h3>{active.signal}</h3>
-                <p>Fictional signal for demonstration purposes.</p>
-              </div>
-              <div className="detail-section">
-                <div className="eyebrow">DESIGN CONTACT</div>
-                <h3>{active.firm}</h3>
-                <p>{active.contact} · Fictional contact</p>
-              </div>
-              <div className="detail-section">
-                <div className="section-header">
-                  <div className="eyebrow">
-                    RESEARCH NOTES <span className="mock-label">SIMULATED</span>
+            )}
+            <div className="detail-body">
+              <div className="editor">
+                <div className="section-title">
+                  <div>
+                    <p className="eyebrow">HUMAN REVIEW</p>
+                    <h3>Outreach draft</h3>
                   </div>
-                  <button
-                    className="text-button"
-                    onClick={enrich}
-                    disabled={busy}
-                  >
-                    <Sparkles size={15} />{" "}
-                    {busy ? "Researching…" : "Refresh research"}
-                  </button>
+                  <span>SIMULATION</span>
                 </div>
-                <p>{active.note}</p>
-                <p className="fine-print">
-                  Generated from fixed sample content, not a live AI model.
-                  Verify any real-world information independently.
+                <p className="subtle">
+                  Review and edit this sample before recording a simulated
+                  approval.
+                </p>
+                <label>
+                  To
+                  <input
+                    value={`${selected.contact} · fictional contact`}
+                    readOnly
+                  />
+                </label>
+                <label>
+                  Subject
+                  <input
+                    value={draft.subject}
+                    maxLength={120}
+                    onChange={(e) =>
+                      setDraft({ ...draft, subject: e.target.value })
+                    }
+                  />
+                </label>
+                <label>
+                  Message
+                  <textarea
+                    value={draft.body}
+                    maxLength={3000}
+                    rows={10}
+                    onChange={(e) =>
+                      setDraft({ ...draft, body: e.target.value })
+                    }
+                  />
+                </label>
+                <button className="approve" onClick={approve}>
+                  <Check size={15} /> Approve simulated outreach
+                </button>
+                <p className="subtle">
+                  Nothing is emailed or saved beyond this browser session.
                 </p>
               </div>
-              {editing ? (
-                <div className="detail-section draft-form">
-                  <div className="eyebrow">REVIEW DRAFT</div>
-                  <label>
-                    Subject
-                    <input
-                      value={subject}
-                      maxLength={120}
-                      onChange={(e) => setSubject(e.target.value)}
-                    />
-                  </label>
-                  <label>
-                    Message
-                    <textarea
-                      value={body}
-                      maxLength={3000}
-                      rows={9}
-                      onChange={(e) => setBody(e.target.value)}
-                    />
-                  </label>
-                  <p className="fine-print">
-                    Approving records a demo status only. No email is sent or
-                    saved.
-                  </p>
-                  <div className="form-actions">
+              <div className="detail-media">
+                <div className="mock-visual">
+                  <ImageIcon size={25} />
+                  <span>Fictional property · no listing image</span>
+                </div>
+                <div className="detail-metrics">
+                  <div>
+                    <strong>{selected.value}</strong>
+                    <span>INDICATIVE VALUE</span>
+                  </div>
+                  <div>
+                    <strong>{selected.score} / 100</strong>
+                    <span>OPPORTUNITY SCORE</span>
+                  </div>
+                  <div>
+                    <strong>{selected.type}</strong>
+                    <span>PROJECT TYPE</span>
+                  </div>
+                </div>
+                <div className="research-box">
+                  <div className="section-title">
+                    <div>
+                      <p className="eyebrow">PROJECT CONTEXT</p>
+                      <h3>Research notes</h3>
+                    </div>
                     <button
-                      className="button secondary"
-                      onClick={() => setEditing(false)}
+                      className="outline-green"
+                      onClick={refreshResearch}
+                      disabled={busy}
                     >
-                      Cancel
-                    </button>
-                    <button className="button primary" onClick={approve}>
-                      <Check size={16} /> Approve draft
+                      <Sparkles size={14} />
+                      {busy ? "Researching…" : "AI research"}
                     </button>
                   </div>
+                  <p className="subtle">
+                    Simulated output from fixed sample content; no AI service is
+                    called.
+                  </p>
+                  {research ? (
+                    <p className="research-result">{research}</p>
+                  ) : (
+                    <p className="research-result">
+                      {selected.signal}. Select AI research to reveal the sample
+                      analysis.
+                    </p>
+                  )}
                 </div>
-              ) : (
-                <div className="detail-actions">
-                  <button className="button primary" onClick={startDraft}>
-                    <Mail size={16} />{" "}
-                    {active.stage === "Approved"
-                      ? "Review sample draft"
-                      : "Review draft"}
-                  </button>
-                </div>
-              )}
+              </div>
             </div>
-          </div>
+          </section>
         </div>
       )}
     </div>
   );
 }
-function Metric({
-  label,
-  value,
-  sub,
-  icon,
-}: {
-  label: string;
-  value: string;
-  sub: string;
-  icon: React.ReactNode;
-}) {
-  return (
-    <div className="metric">
-      <div className="metric-top">
-        <span>{label}</span>
-        {icon}
-      </div>
-      <strong>{value}</strong>
-      <p>{sub}</p>
-    </div>
-  );
-}
-function LeadTable({
-  leads,
+function MapPanel({
+  items,
   open,
 }: {
-  leads: Lead[];
-  open: (lead: Lead) => void;
+  items: Item[];
+  open: (item: Item) => void;
 }) {
   return (
-    <div className="table-scroll">
-      <table>
-        <thead>
-          <tr>
-            <th>PROJECT</th>
-            <th>DESIGN FIRM</th>
-            <th>SCORE</th>
-            <th>STAGE</th>
-            <th>
-              <span className="sr-only">Open</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {leads.map((l) => (
-            <tr key={l.id}>
-              <td>
-                <button className="project-link" onClick={() => open(l)}>
-                  {l.project}
-                  <span>
-                    {l.area} · {l.type}
-                  </span>
-                </button>
-              </td>
-              <td>{l.firm}</td>
-              <td>
-                <span className="score">
-                  <span className="score-dot" />
-                  {l.score}
-                </span>
-              </td>
-              <td>
-                <span className={`status ${statusClass(l.stage)}`}>
-                  {l.stage}
-                </span>
-              </td>
-              <td>
-                <button
-                  className="row-arrow"
-                  onClick={() => open(l)}
-                  aria-label={`Open ${l.project}`}
-                >
-                  <ArrowRight size={16} />
-                </button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <section className="map" aria-label="Illustrative opportunity map">
+      <div className="map-label">
+        <strong>Opportunity map</strong>
+        <span>{items.length} plotted · fictional</span>
+      </div>
+      <svg
+        viewBox="0 0 520 610"
+        preserveAspectRatio="xMidYMid slice"
+        aria-hidden="true"
+      >
+        <rect width="520" height="610" fill="#dfe2de" />
+        <path
+          d="M0 95 Q140 50 230 110 T520 100 M0 225 Q140 195 235 245 T520 210 M0 380 Q180 320 250 370 T520 355 M0 520 Q160 470 265 510 T520 490 M90 0 Q120 150 80 280 T105 610 M245 0 Q220 150 270 310 T245 610 M410 0 Q350 160 405 300 T400 610"
+          fill="none"
+          stroke="#fff"
+          strokeWidth="10"
+          opacity=".8"
+        />
+        <path
+          d="M-40 580 Q165 430 215 320 T560 130"
+          fill="none"
+          stroke="#b8cbbf"
+          strokeWidth="60"
+          opacity=".7"
+        />
+        <path
+          d="M-40 580 Q165 430 215 320 T560 130"
+          fill="none"
+          stroke="#f5f7f4"
+          strokeWidth="5"
+        />
+      </svg>
+      <div className="map-overlay">
+        {items.slice(0, 6).map((item, i) => (
+          <button
+            key={item.id}
+            title={`Open ${item.project}`}
+            aria-label={`Open ${item.project} on map`}
+            onClick={() => open(item)}
+            style={{
+              left: `${[24, 45, 66, 31, 75, 51][i]}%`,
+              top: `${[25, 40, 28, 62, 64, 78][i]}%`,
+            }}
+          >
+            <MapPin size={14} />
+            {item.score}
+          </button>
+        ))}
+      </div>
+      <span className="map-disclaimer">
+        Illustrative map · not real locations
+      </span>
+    </section>
   );
 }
