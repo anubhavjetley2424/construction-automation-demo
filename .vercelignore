@@ -1,0 +1,10 @@
+.git
+.claude
+docs
+tests
+.github
+.env*
+README.md
+AGENTS.md
+CLAUDE.md
+playwright.config.ts
