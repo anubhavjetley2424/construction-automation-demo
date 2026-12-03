@@ -1,0 +1,295 @@
+/* ── Knowledge Graph 3D Hero ────────────────────────────────────── */
+.knowledge-graph-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  min-height: 420px;
+}
+
+.knowledge-graph-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: auto;
+  cursor: grab;
+  touch-action: none;
+}
+
+.knowledge-graph-container.is-dragging .knowledge-graph-canvas,
+.knowledge-graph-canvas:active {
+  cursor: grabbing;
+}
+
+.knowledge-graph-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  display: block;
+}
+
+.knowledge-graph-pill {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 4px;
+  border-radius: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: rgba(35, 28, 59, 0.68);
+  font-family: inherit;
+  font-size: 8px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: translate(9px, -50%);
+  transform-origin: left center;
+  opacity: 0;
+  min-height: 16px;
+  text-shadow: none;
+  will-change: opacity, filter;
+  transition:
+    opacity 500ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.knowledge-graph-pill.is-visible .pill-text {
+  animation: none;
+}
+
+.dark .knowledge-graph-pill {
+  color: rgba(242, 242, 241, 0.78);
+  text-shadow: 0 0 8px rgba(184, 168, 255, 0.48);
+}
+
+@keyframes knowledge-label-hack {
+  0%,
+  42%,
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    text-shadow: 0 0 8px rgba(168, 85, 247, 0.65);
+  }
+  43% {
+    opacity: 0.45;
+    filter: blur(0.5px);
+    text-shadow:
+      2px 0 rgba(236, 72, 153, 0.65),
+      -2px 0 rgba(65, 105, 255, 0.6);
+  }
+  44% {
+    opacity: 1;
+    filter: blur(0);
+  }
+  45% {
+    opacity: 0.2;
+    filter: blur(1.4px);
+  }
+  46% {
+    opacity: 0;
+    filter: blur(2.6px);
+    text-shadow: none;
+  }
+  49% {
+    opacity: 0.35;
+    filter: blur(1.5px);
+  }
+  51% {
+    opacity: 0;
+    filter: blur(2.2px);
+  }
+  56% {
+    opacity: 1;
+    filter: blur(0);
+    text-shadow: 0 0 8px rgba(168, 85, 247, 0.65);
+  }
+}
+
+.knowledge-graph-pill .pill-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--pill-color, #7c3aed);
+  flex-shrink: 0;
+}
+
+.knowledge-graph-pill .pill-text {
+  display: inline-block;
+}
+
+.knowledge-graph-core-label {
+  position: absolute;
+  z-index: 3;
+  width: 82px;
+  transform: translate(-50%, -50%);
+  color: #effff6;
+  font-family: inherit;
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-align: center;
+  text-shadow: 0 0 7px rgba(3, 66, 42, 0.92);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ── Knowledge Graph Hero Layout ──────────────────────────────── */
+.knowledge-hero-root {
+  position: relative;
+  /* Full-bleed visual canvas: text stays aligned to the app grid while the
+     WebGL network is free to reach the viewport's right-hand edge. */
+  width: 100vw;
+  min-height: clamp(620px, 70vh, 780px);
+  margin-left: calc(50% - 50vw);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  isolation: isolate;
+}
+
+.knowledge-hero-graph {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 82%;
+  transform: translateY(0);
+  mask-image: linear-gradient(to left, black 68%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to left, black 68%, transparent 100%);
+}
+
+.knowledge-hero-content {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  padding: 3rem max(2rem, calc((100vw - 80rem) / 2 + 2.5rem));
+}
+
+.knowledge-hero-text {
+  max-width: 500px;
+}
+
+.knowledge-hero-title {
+  font-family: var(--font-heading), sans-serif;
+  font-size: clamp(2.25rem, 4.5vw, 4rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--ink);
+  margin: 0 0 1rem;
+}
+
+.dark .knowledge-hero-title {
+  color: #f2f2f1;
+}
+
+.knowledge-hero-subtitle {
+  font-size: clamp(0.95rem, 1.4vw, 1.1rem);
+  line-height: 1.6;
+  color: rgba(25, 25, 25, 0.62);
+  margin: 0 0 2rem;
+  max-width: 440px;
+}
+
+.knowledge-hero-projects {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.35rem;
+  border: 1px solid rgba(25, 25, 25, 0.18);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.68);
+  padding: 0.65rem 1rem;
+  color: #1a1a1a;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  transition:
+    transform 180ms ease,
+    background 180ms ease,
+    border-color 180ms ease;
+}
+
+.knowledge-hero-projects:hover {
+  transform: translateY(-2px);
+  border-color: rgba(44, 144, 101, 0.55);
+  background: rgba(218, 255, 233, 0.92);
+}
+
+.dark .knowledge-hero-projects {
+  border-color: rgba(146, 238, 187, 0.28);
+  background: rgba(39, 82, 63, 0.52);
+  color: #e4fff0;
+}
+
+.dark .knowledge-hero-projects:hover {
+  border-color: rgba(146, 238, 187, 0.6);
+  background: rgba(48, 108, 79, 0.72);
+}
+
+.dark .knowledge-hero-subtitle {
+  color: rgba(242, 242, 241, 0.65);
+}
+
+@media (max-width: 768px) {
+  .knowledge-hero-root {
+    width: 100%;
+    margin-left: 0;
+    min-height: 540px;
+  }
+
+  .knowledge-hero-graph {
+    right: 0;
+    width: 100%;
+    bottom: 280px;
+    transform: translateY(12px);
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 10%,
+      black 40%,
+      black 70%,
+      transparent 95%
+    );
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent 10%,
+      black 40%,
+      black 70%,
+      transparent 95%
+    );
+  }
+
+  .knowledge-graph-container {
+    min-height: 0;
+  }
+
+  .knowledge-hero-content {
+    padding: 14rem 1.5rem 2rem;
+  }
+
+  .knowledge-hero-text {
+    max-width: 100%;
+  }
+}
+
+.hero-demo {
+  display: inline-block;
+  vertical-align: middle;
+  border: 1px solid rgba(146, 238, 187, 0.28);
+  border-radius: 999px;
+  padding: 5px 9px;
+  color: #a9e3d2;
+  font:
+    600 11px "Inter Variable",
+    sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}

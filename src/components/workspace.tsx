@@ -14,7 +14,6 @@ import {
 } from "lucide-react";
 import { draftFor, seed, type Lead } from "../lib/demo";
 import { OpportunityMap } from "./opportunity-map";
-import { SuggestedProperties } from "./suggested-properties";
 import Link from "next/link";
 
 type Tab = "Selling agents" | "Architects / DAs" | "Buyers agents" | "Sent log";
@@ -154,15 +153,6 @@ export function Workspace() {
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <div className="demo-banner">
-        <span>
-          <Sparkles size={14} /> Synthetic demo · Fictional leads and simulated
-          outreach
-        </span>
-        <button onClick={reset}>
-          <RefreshCw size={13} /> Reset demo
-        </button>
-      </div>
       <nav className="topnav" aria-label="Workspace navigation">
         <div className="mark" aria-label="Fieldnote">
           F
@@ -185,14 +175,14 @@ export function Workspace() {
         <header className="hub-header">
           <div>
             <p className="eyebrow">OPPORTUNITY AUTOMATION</p>
-            <h1>Outreach Hub</h1>
+            <h1>Outreach Hub · Demo</h1>
             <p className="header-copy">
               Council applications, recent sales and referral partners, ranked
               for human-reviewed outreach.
             </p>
           </div>
           <button className="control" onClick={reset}>
-            <RefreshCw size={14} /> Refresh demo
+            <RefreshCw size={14} /> Reset demo
           </button>
         </header>
         {notice && (
@@ -224,12 +214,6 @@ export function Workspace() {
             </div>
           ))}
         </section>
-        {tab === "Selling agents" && (
-          <SuggestedProperties
-            items={allSales.filter((item) => !item.contacted)}
-            onOpen={open}
-          />
-        )}
         <div className="toolbar">
           <div className="tabs" role="tablist" aria-label="Opportunity type">
             {tabs.map((t) => (

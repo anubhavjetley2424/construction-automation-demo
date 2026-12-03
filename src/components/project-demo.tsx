@@ -280,14 +280,6 @@ export function ProjectDemo() {
   };
   return (
     <div className="project-shell workspace-shell">
-      <div className="demo-banner">
-        <span>
-          Fictional project · Simulated results · Nothing is sent or saved
-        </span>
-        <button onClick={reset}>
-          <RotateCcw size={13} /> Reset demo
-        </button>
-      </div>
       <nav className="project-topnav" aria-label="Demo navigation">
         <Link className="mark" href="/projects" aria-label="Fieldnote home">
           F
@@ -298,7 +290,9 @@ export function ProjectDemo() {
           </Link>
           <Link href="/">Outreach Hub</Link>
         </div>
-        <span className="demo-tag">DEMO MODE</span>
+        <button className="reset-project" onClick={reset}>
+          <RotateCcw size={13} /> Reset demo
+        </button>
       </nav>
       <main>
         <div className="workspace-project-head">
@@ -306,7 +300,7 @@ export function ProjectDemo() {
             <ArrowLeft size={14} /> Projects
           </Link>
           <p className="project-eyebrow">PROJECT WORKSPACE · SYNTHETIC</p>
-          <h1>Willow Court</h1>
+          <h1>Willow Court · Demo</h1>
           <p className="project-muted">
             Northmere · A fictional residential project
           </p>

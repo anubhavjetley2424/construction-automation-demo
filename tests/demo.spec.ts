@@ -4,7 +4,7 @@ test("search, research, approve and reset stay in the demo", async ({
 }) => {
   await page.goto("/");
   await expect(
-    page.getByText("Synthetic demo", { exact: false }).first(),
+    page.getByRole("heading", { name: "Outreach Hub · Demo" }),
   ).toBeVisible();
   await page.getByLabel("Search contacts or opportunities").fill("Quarry");
   await page

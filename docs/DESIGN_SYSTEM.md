@@ -6,4 +6,4 @@ The page contains a persistent top bar, six metric tiles, category tabs, grouped
 
 The workspace itself demonstrates component states; there is no separate gallery.
 
-The project landing page uses a decorative rotating WebGL network with an SVG fallback and role-progress rails. The project workspace shares the dark palette, with a sticky section navigation and synthetic finding rows. Property assessment uses three labelled observation tiles and a separate `Not shown` state; selected tiles use an icon, label and colour, with no implied pass/fail score. Motion is suppressed when reduced motion is requested.
+The project landing page uses a decorative rotating WebGL network adapted from the original hero and role-progress rails. The project workspace shares the dark palette, with a sticky section navigation and synthetic finding rows. Motion is suppressed when reduced motion is requested.

@@ -1,14 +1,8 @@
-import { DemoGraph } from "../../components/demo-graph";
+import { KnowledgeGraph3DHero } from "../../components/knowledge-graph-3d-hero";
 import Link from "next/link";
 export default function ProjectsPage() {
   return (
-    <div className="project-shell">
-      <div className="demo-banner">
-        <span>
-          Synthetic demonstration · Fictional projects and simulated results
-        </span>
-        <Link href="/">Open Outreach Hub →</Link>
-      </div>
+    <div className="project-shell dark">
       <nav className="project-topnav" aria-label="Demo navigation">
         <Link className="mark" href="/projects" aria-label="Fieldnote home">
           F
@@ -19,24 +13,27 @@ export default function ProjectsPage() {
           </Link>
           <Link href="/">Outreach Hub</Link>
         </div>
-        <span className="demo-tag">DEMO MODE</span>
       </nav>
       <main className="project-main">
-        <section className="project-hero">
-          <DemoGraph />
-          <div className="project-hero-copy">
-            <h1>
-              Fieldnote
-              <br />
-              Automation Hub
-            </h1>
-            <p>
-              Connecting documents with AI to support pre-construction, interior
-              design, and beyond.
-            </p>
-            <a className="view-projects" href="#projects">
-              View projects <span aria-hidden="true">↓</span>
-            </a>
+        <section className="knowledge-hero-root">
+          <div className="knowledge-hero-graph">
+            <KnowledgeGraph3DHero />
+          </div>
+          <div className="knowledge-hero-content">
+            <div className="knowledge-hero-text">
+              <h1 className="knowledge-hero-title">
+                Fieldnote <span className="hero-demo">Demo</span>
+                <br />
+                Automation Hub
+              </h1>
+              <p className="knowledge-hero-subtitle">
+                Connecting documents with AI to support pre-construction,
+                interior design, and beyond.
+              </p>
+              <a className="knowledge-hero-projects" href="#projects">
+                View projects <span aria-hidden="true">↓</span>
+              </a>
+            </div>
           </div>
         </section>
         <section id="projects" className="projects-section">

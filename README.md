@@ -12,7 +12,7 @@ A synthetic project and outreach workspace for exploring fictional development o
 - Preview fictional documents and run fixed sample workflows with review and approval controls.
 
 - Explore, search, filter and sort fictional opportunities across three contact categories.
-- Review project signals, indicative scores, fictional contacts and illustrative property assessment tiles.
+- Review project signals, indicative scores, fictional contacts.
 - Simulate research, edit a sample email and approve it locally. Nothing is sent.
 - Inspect the simulated sent log and reset the session. Reloading also resets all changes.
 - Use the workspace on desktop or mobile, including keyboard access to the detail panel.

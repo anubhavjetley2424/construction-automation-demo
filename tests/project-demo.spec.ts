@@ -4,7 +4,7 @@ test("project journey uses fictional documents and simulated findings", async ({
 }) => {
   await page.goto("/projects");
   await expect(
-    page.getByRole("heading", { name: "Fieldnote Automation Hub" }),
+    page.getByRole("heading", { name: "Fieldnote Demo Automation Hub" }),
   ).toBeVisible();
   await page.getByRole("link", { name: "View projects" }).click();
   await page.getByRole("link", { name: /Willow Court/ }).click();
@@ -35,29 +35,6 @@ test("project journey uses fictional documents and simulated findings", async ({
   await page.getByRole("button", { name: "Reset demo" }).click();
   await expect(page.getByText("Demo workspace reset.")).toBeVisible();
 });
-test("property assessment separates unknown from observed", async ({
-  page,
-}) => {
-  await page.goto("/");
-  const panel = page.getByRole("region", {
-    name: "SUGGESTED PROPERTIES · NOT REFERENCED",
-  });
-  await expect(
-    panel.getByText("no photos were analysed", { exact: false }).first(),
-  ).toBeVisible();
-  await expect(panel.getByText("Not shown").first()).toBeVisible();
-  await expect(
-    panel.getByRole("img", { name: "Bathroom: Not shown" }).first(),
-  ).toBeVisible();
-  await panel
-    .getByRole("button", { name: "Open follow-up draft" })
-    .first()
-    .click();
-  await expect(
-    page.getByRole("dialog", { name: "Willow Court" }),
-  ).toBeVisible();
-});
-
 test("reset cancels a running sample and restores draft text", async ({
   page,
 }) => {
