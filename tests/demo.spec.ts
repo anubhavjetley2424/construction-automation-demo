@@ -12,6 +12,16 @@ test("search, research, approve and reset stay in the demo", async ({
     .first()
     .click();
   const dialog = page.getByRole("dialog");
+  const photo = dialog.getByRole("img", {
+    name: "Illustrative stock photograph, not the fictional property",
+  });
+  await expect(photo).toBeVisible();
+  await expect(
+    dialog.getByText("Illustrative stock photo � not this property"),
+  ).toBeVisible();
+  await expect
+    .poll(() => photo.evaluate((image: HTMLImageElement) => image.naturalWidth))
+    .toBeGreaterThan(0);
   await dialog.getByRole("button", { name: "AI research" }).click();
   await expect(
     dialog.getByText("The fictional brief", { exact: false }),

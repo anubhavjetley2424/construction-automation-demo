@@ -6,6 +6,7 @@ export type Lead = {
   type: string;
   firm: string;
   contact: string;
+  photo: string;
   score: number;
   stage: Stage;
   value: string;
@@ -22,6 +23,7 @@ export const seed: Lead[] = [
     type: "Residential",
     firm: "Atelier Vale",
     contact: "Mira Lane",
+    photo: "/demo-properties/7245310.jpg",
     score: 92,
     stage: "Draft ready",
     value: "$2.4m",
@@ -36,6 +38,7 @@ export const seed: Lead[] = [
     type: "Renovation",
     firm: "Common Ground Studio",
     contact: "Noah Reed",
+    photo: "/demo-properties/5965615.jpg",
     score: 86,
     stage: "Researching",
     value: "$1.8m",
@@ -50,6 +53,7 @@ export const seed: Lead[] = [
     type: "Residential",
     firm: "Linework Architects",
     contact: "Ari Chen",
+    photo: "/demo-properties/4394214.jpg",
     score: 81,
     stage: "New",
     value: "$3.1m",
@@ -64,6 +68,7 @@ export const seed: Lead[] = [
     type: "Mixed use",
     firm: "North & Form",
     contact: "Sam Ellis",
+    photo: "/demo-properties/15743368.jpg",
     score: 76,
     stage: "Approved",
     value: "$4.6m",
@@ -78,6 +83,7 @@ export const seed: Lead[] = [
     type: "Renovation",
     firm: "Studio Morrow",
     contact: "Jules Park",
+    photo: "/demo-properties/5667308.jpg",
     score: 68,
     stage: "New",
     value: "$950k",
@@ -92,6 +98,7 @@ export const seed: Lead[] = [
     type: "Residential",
     firm: "Atelier Vale",
     contact: "Mira Lane",
+    photo: "/demo-properties/12069534.jpg",
     score: 63,
     stage: "Researching",
     value: "$1.2m",

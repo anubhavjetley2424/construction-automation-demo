@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Check,
   ChevronDown,
-  ImageIcon,
   RefreshCw,
   Search,
   Sparkles,
@@ -15,6 +14,7 @@ import {
 import { draftFor, seed, type Lead } from "../lib/demo";
 import { OpportunityMap } from "./opportunity-map";
 import Link from "next/link";
+import Image from "next/image";
 
 type Tab = "Selling agents" | "Architects / DAs" | "Buyers agents" | "Sent log";
 type Item = Lead & { category: Exclude<Tab, "Sent log">; contacted: boolean };
@@ -327,7 +327,14 @@ export function Workspace() {
                           <button className="lead" onClick={() => open(lead)}>
                             {tab === "Selling agents" && (
                               <div className="image-placeholder">
-                                <ImageIcon size={20} />
+                                <Image
+                                  src={lead.photo}
+                                  alt=""
+                                  fill
+                                  sizes="104px"
+                                  className="property-image"
+                                  unoptimized
+                                />
                                 <span>{lead.score}</span>
                               </div>
                             )}
@@ -348,6 +355,9 @@ export function Workspace() {
                                 <strong>{lead.signal}</strong>
                                 <span>{lead.value}</span>
                                 <span>{lead.type}</span>
+                                {tab === "Selling agents" && (
+                                  <span>Illustrative stock photo</span>
+                                )}
                               </div>
                             </div>
                             <span className="contact-status">
@@ -499,8 +509,17 @@ export function Workspace() {
               </div>
               <div className="detail-media">
                 <div className="mock-visual">
-                  <ImageIcon size={25} />
-                  <span>Fictional property · no listing image</span>
+                  <Image
+                    src={selected.photo}
+                    alt="Illustrative stock photograph, not the fictional property"
+                    fill
+                    sizes="(max-width: 760px) 100vw, 45vw"
+                    className="property-image"
+                    unoptimized
+                  />
+                  <span className="photo-disclaimer">
+                    Illustrative stock photo � not this property
+                  </span>
                 </div>
                 <div className="detail-metrics">
                   <div>

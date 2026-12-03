@@ -555,6 +555,7 @@ p {
 .image-placeholder {
   height: 104px;
   width: 104px;
+  overflow: hidden;
   flex-shrink: 0;
   border-radius: 8px;
   background: var(--soft);
@@ -820,6 +821,8 @@ th {
   margin-top: 15px;
 }
 .mock-visual {
+  position: relative;
+  overflow: hidden;
   height: 300px;
   background: var(--panel);
   border: 1px solid var(--border);
@@ -1850,4 +1853,19 @@ th {
   .reset-project svg {
     width: 15px;
   }
+}
+
+.property-image {
+  object-fit: cover;
+}
+.photo-disclaimer {
+  position: absolute;
+  z-index: 1;
+  left: 12px;
+  bottom: 12px;
+  padding: 6px 9px;
+  border-radius: 5px;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.78);
+  font-size: 12px;
 }
