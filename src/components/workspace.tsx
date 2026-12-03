@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 import { draftFor, seed, type Lead } from "../lib/demo";
 import { OpportunityMap } from "./opportunity-map";
+import { SuggestedProperties } from "./suggested-properties";
+import Link from "next/link";
 
 type Tab = "Selling agents" | "Architects / DAs" | "Buyers agents" | "Sent log";
 type Item = Lead & { category: Exclude<Tab, "Sent log">; contacted: boolean };
@@ -165,8 +167,11 @@ export function Workspace() {
         <div className="mark" aria-label="Fieldnote">
           F
         </div>
-        <div className="topnav-center">
-          <span>Outreach Hub</span>
+        <div className="project-tabs nav-hub">
+          <Link href="/projects">Role automation</Link>
+          <Link className="selected" href="/">
+            Outreach Hub
+          </Link>
         </div>
         <button
           className="icon-button"
@@ -219,6 +224,12 @@ export function Workspace() {
             </div>
           ))}
         </section>
+        {tab === "Selling agents" && (
+          <SuggestedProperties
+            items={allSales.filter((item) => !item.contacted)}
+            onOpen={open}
+          />
+        )}
         <div className="toolbar">
           <div className="tabs" role="tablist" aria-label="Opportunity type">
             {tabs.map((t) => (

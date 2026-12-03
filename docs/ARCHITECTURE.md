@@ -2,12 +2,14 @@
 
 ```mermaid
 flowchart LR
-  Page[Next.js page] --> Workspace[Interactive workspace]
-  Fixtures[Typed fictional fixtures] --> Workspace
-  Workspace --> State[In-memory session state]
+  Projects[Project workspace] --> Fixtures[Static fictional fixtures]
+  Outreach[Outreach workspace] --> Fixtures
+  Projects --> State[In-memory client state]
+  Outreach --> State
+  Outreach --> Map[OpenStreetMap tiles]
   State --> Reset[Reset or reload]
 ```
 
-`src/app` contains the route, metadata and global tokens. `src/components/workspace.tsx` owns category tabs, filters, illustrative map, detail drawer, mock research and approval state. `src/lib/demo.ts` defines the data and deterministic draft template. There are no application API routes, outreach service calls, authentication or shared database. The client requests public OpenStreetMap tiles for the map; those requests expose the visitor’s IP address to the tile provider and depend on its availability. MapLibre uses fictional marker coordinates, not real leads. Visitors enter the demo directly; state exists only in their browser tab and resets on reload. Inputs are bounded, rendered as text by React and checked for non-empty subject and body before approval.
+`src/app/projects` renders the standalone landing page and one synthetic project. The rotating three-dimensional graph (with a static SVG fallback) is procedural decoration, not a data-driven knowledge graph. `src/components/project-demo.tsx` simulates document previews, fixed findings, review dispositions and role sections. Section runs use a short timer and return fixed content: no AI model or document analysis is performed. Scope edits and approvals exist only for the active session. The sample project screen is a representative workflow, not a full implementation of a production document system.
 
-Mock research updates the stage after a short delay and displays fixture text. Draft approval updates in-memory state only; it does not save edited content, send mail or call a model. The activity list combines labelled sample history with actions in the current session. This architecture is intentionally unsuitable for real contact data or multi-user use.
+`src/components/workspace.tsx` owns outreach tabs, filters, map, mock research and approval state. `suggested-properties.tsx` renders fabricated assessment states: no photographs have been analysed and the tiles are not a real qualification score. There are no application API routes, outbound outreach services, shared database or authentication. The client requests public OpenStreetMap tiles, which expose the visitor's IP address to the tile provider and depend on its availability. Marker positions are invented. No email is sent.

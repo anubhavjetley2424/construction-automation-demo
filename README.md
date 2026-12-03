@@ -1,6 +1,6 @@
 # Fieldnote
 
-A small outreach intelligence workspace for exploring fictional development opportunities, assessing project context and reviewing an introduction. The demo opens immediately, with no account or credentials.
+A synthetic project and outreach workspace for exploring fictional development opportunities, project documents and human-reviewed workflows. The demo opens immediately, with no account or credentials.
 
 **Live demo:** [fieldnote-outreach-demo.vercel.app](https://fieldnote-outreach-demo.vercel.app). **Repository:** not yet published.
 
@@ -8,8 +8,11 @@ A small outreach intelligence workspace for exploring fictional development oppo
 
 ## What it does
 
+- Open the [project workspace](https://fieldnote-outreach-demo.vercel.app/projects), explore an animated illustrative graph and review a fictional project across pre-construction and interior design sections.
+- Preview fictional documents and run fixed sample workflows with review and approval controls.
+
 - Explore, search, filter and sort fictional opportunities across three contact categories.
-- Review project signals, indicative scores and fictional architecture contacts.
+- Review project signals, indicative scores, fictional contacts and illustrative property assessment tiles.
 - Simulate research, edit a sample email and approve it locally. Nothing is sent.
 - Inspect the simulated sent log and reset the session. Reloading also resets all changes.
 - Use the workspace on desktop or mobile, including keyboard access to the detail panel.

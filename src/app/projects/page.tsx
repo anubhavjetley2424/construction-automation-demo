@@ -1,0 +1,99 @@
+import { DemoGraph } from "../../components/demo-graph";
+import Link from "next/link";
+export default function ProjectsPage() {
+  return (
+    <div className="project-shell">
+      <div className="demo-banner">
+        <span>
+          Synthetic demonstration · Fictional projects and simulated results
+        </span>
+        <Link href="/">Open Outreach Hub →</Link>
+      </div>
+      <nav className="project-topnav" aria-label="Demo navigation">
+        <Link className="mark" href="/projects" aria-label="Fieldnote home">
+          F
+        </Link>
+        <div className="project-tabs">
+          <Link className="selected" href="/projects">
+            Role automation
+          </Link>
+          <Link href="/">Outreach Hub</Link>
+        </div>
+        <span className="demo-tag">DEMO MODE</span>
+      </nav>
+      <main className="project-main">
+        <section className="project-hero">
+          <DemoGraph />
+          <div className="project-hero-copy">
+            <h1>
+              Fieldnote
+              <br />
+              Automation Hub
+            </h1>
+            <p>
+              Connecting documents with AI to support pre-construction, interior
+              design, and beyond.
+            </p>
+            <a className="view-projects" href="#projects">
+              View projects <span aria-hidden="true">↓</span>
+            </a>
+          </div>
+        </section>
+        <section id="projects" className="projects-section">
+          <p className="project-eyebrow">WORKSPACES</p>
+          <h2>Projects</h2>
+          <p className="project-muted">
+            Track each fictional project across the pre-construction and
+            interior design workflows, then open the workspace to review the
+            next section.
+          </p>
+          <Link className="project-card" href="/projects/willow-court">
+            <div className="project-card-name">
+              <p className="project-eyebrow">PROJECT</p>
+              <h3>Willow Court</h3>
+              <p>Northmere · Synthetic project</p>
+            </div>
+            <div className="project-rails">
+              <StageRail
+                title="PRE-CONSTRUCTION"
+                stages={[
+                  "Documents",
+                  "SOW",
+                  "Contract",
+                  "Costing",
+                  "Invoice",
+                  "Timesheet",
+                ]}
+              />
+              <StageRail
+                title="INTERIOR DESIGN"
+                stages={["Brief", "Design", "FF&E", "Review", "QA", "Delivery"]}
+              />
+            </div>
+            <span className="project-arrow" aria-hidden="true">
+              ↗
+            </span>
+          </Link>
+        </section>
+      </main>
+    </div>
+  );
+}
+function StageRail({ title, stages }: { title: string; stages: string[] }) {
+  return (
+    <div className="stage-rail">
+      <div className="stage-header">
+        <span>{title}</span>
+        <span>0 / {stages.length} approved</span>
+      </div>
+      <div className="stages">
+        {stages.map((stage, i) => (
+          <div className="stage" key={stage}>
+            <span>{i + 1}</span>
+            <small>{stage}</small>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
