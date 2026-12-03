@@ -34,9 +34,18 @@ export default function ProjectsPage() {
                 Connecting documents with AI to support pre-construction,
                 interior design, and beyond.
               </p>
-              <a className="knowledge-hero-projects" href="#projects">
-                View projects <span aria-hidden="true">↓</span>
-              </a>
+              <div className="hero-actions">
+                <a className="knowledge-hero-projects" href="#projects">
+                  View projects <span aria-hidden="true">↓</span>
+                </a>
+                <a
+                  className="reviewer-link"
+                  href="https://github.com/anubhavjetley2424/construction-automation-demo"
+                >
+                  View code &amp; design decisions{" "}
+                  <span aria-hidden="true">&#8599;</span>
+                </a>
+              </div>
             </div>
           </div>
         </section>

@@ -181,9 +181,18 @@ export function Workspace() {
               for human-reviewed outreach.
             </p>
           </div>
-          <button className="control" onClick={reset}>
-            <RefreshCw size={14} /> Reset demo
-          </button>
+          <div className="hub-actions">
+            <a
+              className="reviewer-link"
+              href="https://github.com/anubhavjetley2424/construction-automation-demo"
+            >
+              View code &amp; design decisions{" "}
+              <span aria-hidden="true">&#8599;</span>
+            </a>
+            <button className="control" onClick={reset}>
+              <RefreshCw size={14} /> Reset demo
+            </button>
+          </div>
         </header>
         {notice && (
           <div className="notice" role="status">
