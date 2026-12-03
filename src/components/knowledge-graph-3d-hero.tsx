@@ -748,7 +748,7 @@ export function KnowledgeGraph3DHero({ className }: { className?: string }) {
 
     const hubLabel = document.createElement("div");
     hubLabel.className = "knowledge-graph-core-label";
-    hubLabel.textContent = "FIELDNOTE";
+    hubLabel.textContent = "AI HUB";
     labelLayer.appendChild(hubLabel);
     for (const section of SECTIONS) {
       if (section.showLabel === false) continue;

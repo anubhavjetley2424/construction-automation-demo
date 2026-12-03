@@ -4,8 +4,12 @@ export default function ProjectsPage() {
   return (
     <div className="project-shell dark">
       <nav className="project-topnav" aria-label="Demo navigation">
-        <Link className="mark" href="/projects" aria-label="Fieldnote home">
-          F
+        <Link
+          className="mark"
+          href="/projects"
+          aria-label="Construction Automation Hub home"
+        >
+          C
         </Link>
         <div className="project-tabs">
           <Link className="selected" href="/projects">
@@ -22,7 +26,7 @@ export default function ProjectsPage() {
           <div className="knowledge-hero-content">
             <div className="knowledge-hero-text">
               <h1 className="knowledge-hero-title">
-                Fieldnote <span className="hero-demo">Demo</span>
+                Construction
                 <br />
                 Automation Hub
               </h1>
@@ -48,7 +52,7 @@ export default function ProjectsPage() {
             <div className="project-card-name">
               <p className="project-eyebrow">PROJECT</p>
               <h3>Willow Court</h3>
-              <p>Northmere · Synthetic project</p>
+              <p>Alexandria NSW 2015 · Fictional example</p>
             </div>
             <div className="project-rails">
               <StageRail

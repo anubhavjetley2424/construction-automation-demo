@@ -5,7 +5,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import "./globals.css";
 import "./knowledge-hero.css";
 export const metadata: Metadata = {
-  title: "Fieldnote — Outreach intelligence",
+  title: "Construction Automation Hub — Demo",
   description: "A synthetic outreach intelligence workspace.",
 };
 export default function Layout({

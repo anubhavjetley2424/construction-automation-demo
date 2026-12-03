@@ -281,8 +281,12 @@ export function ProjectDemo() {
   return (
     <div className="project-shell workspace-shell">
       <nav className="project-topnav" aria-label="Demo navigation">
-        <Link className="mark" href="/projects" aria-label="Fieldnote home">
-          F
+        <Link
+          className="mark"
+          href="/projects"
+          aria-label="Construction Automation Hub home"
+        >
+          C
         </Link>
         <div className="project-tabs">
           <Link className="selected" href="/projects">
@@ -302,7 +306,7 @@ export function ProjectDemo() {
           <p className="project-eyebrow">PROJECT WORKSPACE · SYNTHETIC</p>
           <h1>Willow Court · Demo</h1>
           <p className="project-muted">
-            Northmere · A fictional residential project
+            Alexandria NSW 2015 · A fictional residential project
           </p>
           <div className="role-tabs" aria-label="Role">
             <button

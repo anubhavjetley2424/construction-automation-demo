@@ -4,7 +4,7 @@ test("source hero renders with demo identity and no banner", async ({
 }) => {
   await page.goto("/projects");
   await expect(
-    page.getByRole("heading", { name: "Fieldnote Demo Automation Hub" }),
+    page.getByRole("heading", { name: "Construction Automation Hub" }),
   ).toBeVisible();
   await expect(page.locator(".demo-banner")).toHaveCount(0);
   await expect(page.locator(".knowledge-graph-canvas")).toBeVisible();

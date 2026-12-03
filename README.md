@@ -1,10 +1,10 @@
-# Fieldnote
+# Construction Automation Hub
 
 A synthetic project and outreach workspace for exploring fictional development opportunities, project documents and human-reviewed workflows. The demo opens immediately, with no account or credentials.
 
 **Live demo:** [fieldnote-outreach-demo.vercel.app](https://fieldnote-outreach-demo.vercel.app). **Repository:** not yet published.
 
-![Overview of the Fieldnote demo](docs/screenshots/overview.png)
+![Overview of the construction automation demo](docs/screenshots/overview.png)
 
 ## What it does
 

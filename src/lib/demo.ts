@@ -19,7 +19,7 @@ export const seed: Lead[] = [
   {
     id: "FN-104",
     project: "Willow Court",
-    area: "Northmere",
+    area: "Alexandria NSW 2015",
     type: "Residential",
     firm: "Atelier Vale",
     contact: "Mira Lane",
@@ -109,5 +109,5 @@ export const seed: Lead[] = [
 ];
 export const draftFor = (lead: Lead) => ({
   subject: `A conversation about ${lead.project}`,
-  body: `Hello ${lead.contact.split(" ")[0]},\n\nI came across the concept for ${lead.project} and was interested in the direction your team is exploring.\n\nWould you be open to a short conversation about the project and its delivery plans?\n\nKind regards,\nThe Fieldnote team`,
+  body: `Hello ${lead.contact.split(" ")[0]},\n\nI came across the concept for ${lead.project} and was interested in the direction your team is exploring.\n\nWould you be open to a short conversation about the project and its delivery plans?\n\nKind regards,\nThe project team`,
 });

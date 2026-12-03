@@ -4,10 +4,17 @@ test("project journey uses fictional documents and simulated findings", async ({
 }) => {
   await page.goto("/projects");
   await expect(
-    page.getByRole("heading", { name: "Fieldnote Demo Automation Hub" }),
+    page.getByRole("heading", { name: "Construction Automation Hub" }),
   ).toBeVisible();
   await page.getByRole("link", { name: "View projects" }).click();
-  await page.getByRole("link", { name: /Willow Court/ }).click();
+  const projectCard = page.getByRole("link", { name: /Willow Court/ });
+  await expect(
+    projectCard.getByText("Alexandria NSW 2015 · Fictional example"),
+  ).toBeVisible();
+  await projectCard.click();
+  await expect(
+    page.getByText("Alexandria NSW 2015 · A fictional residential project"),
+  ).toBeVisible();
   await page.getByRole("button", { name: /Project brief/ }).click();
   await expect(
     page.getByRole("dialog", { name: "Project brief" }),

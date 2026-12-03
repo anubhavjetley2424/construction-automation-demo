@@ -154,8 +154,8 @@ export function Workspace() {
         Skip to content
       </a>
       <nav className="topnav" aria-label="Workspace navigation">
-        <div className="mark" aria-label="Fieldnote">
-          F
+        <div className="mark" aria-label="Construction Automation Hub">
+          C
         </div>
         <div className="project-tabs nav-hub">
           <Link href="/projects">Role automation</Link>
