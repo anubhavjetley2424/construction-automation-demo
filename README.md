@@ -8,25 +8,25 @@ A synthetic project and outreach workspace for exploring fictional development o
 
 ## Production interface screenshots
 
-These are cropped screenshots from the original production application, included to show the actual interface. The outreach screenshots show a real property listing; the public demo itself continues to use fictional records and illustrative stock images. Account details, project identifiers, live outreach metrics and draft commercial terms are excluded from these captures.
+These screenshots show the original production interface. The outreach view is filtered to a real public property listing; metrics and account details are obscured. The [Ray White Double Bay listing](https://raywhitedoublebay.com.au/properties/sold-residential/nsw/bellevue-hill-2023/house/3567404) is the source of the pictured property. The live demo uses fictional records and illustrative stock images.
 
-**Outreach Hub: listing card**
+**Outreach Hub: opportunities and map**
 
-![Production outreach listing card](docs/screenshots/production-outreach.png)
+![Production outreach workspace with listing and map](docs/screenshots/production-outreach.png)
 
-**Outreach Hub: opened property**
+**Pre-construction: contract check and source-document grid**
 
-![Production property detail panel](docs/screenshots/production-property.png)
+![Production contract check with AI panel and document viewers](docs/screenshots/production-preconstruction.png)
 
-The property photograph and public listing information shown above originate from the [Ray White Double Bay listing](https://raywhitedoublebay.com.au/properties/sold-residential/nsw/bellevue-hill-2023/house/3567404).
+Project-specific document details have been redacted. This view shows the interface before running the check.
 
-**Pre-construction: timesheet check**
+**Pre-construction: illustrated contract-check workflow**
 
-![Production pre-construction timesheet check](docs/screenshots/production-preconstruction.png)
+![Production contract check with isometric workflow illustration](docs/screenshots/production-contract-illustration.png)
 
 **Interior design: client discovery**
 
-![Production interior design client discovery](docs/screenshots/production-interior.png)
+![Production interior design workspace](docs/screenshots/production-interior.png)
 
 ## What it does
 
