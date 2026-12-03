@@ -6,6 +6,28 @@ A synthetic project and outreach workspace for exploring fictional development o
 
 ![Overview of the construction automation demo](docs/screenshots/overview.png)
 
+## Production interface screenshots
+
+These are cropped screenshots from the original production application, included to show the actual interface. The outreach screenshots show a real property listing; the public demo itself continues to use fictional records and illustrative stock images. Account details, project identifiers, live outreach metrics and draft commercial terms are excluded from these captures.
+
+**Outreach Hub: listing card**
+
+![Production outreach listing card](docs/screenshots/production-outreach.png)
+
+**Outreach Hub: opened property**
+
+![Production property detail panel](docs/screenshots/production-property.png)
+
+The property photograph and public listing information shown above originate from the [Ray White Double Bay listing](https://raywhitedoublebay.com.au/properties/sold-residential/nsw/bellevue-hill-2023/house/3567404).
+
+**Pre-construction: timesheet check**
+
+![Production pre-construction timesheet check](docs/screenshots/production-preconstruction.png)
+
+**Interior design: client discovery**
+
+![Production interior design client discovery](docs/screenshots/production-interior.png)
+
 ## What it does
 
 - Open the [project workspace](https://fieldnote-outreach-demo.vercel.app/projects), explore an animated illustrative graph and review a fictional project across pre-construction and interior design sections.
@@ -52,4 +74,4 @@ The standalone demo is hosted on Vercel using the default Next.js build settings
 
 ## Privacy
 
-All records and contacts are invented. The demo does not store visitor edits or connect to outreach systems. Scores and research are illustrative and should not be used for real decisions. No analytics are configured by this project.
+All records and contacts in the live demo are invented. The production screenshots above include a real public property listing. The demo does not store visitor edits or connect to outreach systems. Scores and research are illustrative and should not be used for real decisions. No analytics are configured by this project.
